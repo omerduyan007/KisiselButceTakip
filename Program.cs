@@ -1,16 +1,33 @@
+using KisiselButceTakip.Data;
+using KisiselButceTakip.Forms;
+
 namespace KisiselButceTakip;
 
+/// <summary>
+/// Uygulamanın giriş noktasını yönetir, veritabanını başlatır ve ana işlem formunu açar.
+/// </summary>
 static class Program
 {
-    /// <summary>
-    ///  The main entry point for the application.
-    /// </summary>
     [STAThread]
     static void Main()
     {
-        // To customize application configuration such as set high DPI settings or default font,
-        // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
-        Application.Run(new Form1());
-    }    
+
+        try
+        {
+            using AppDbContext context = new();
+            DbInitializer.Initialize(context);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                $"Veritabanı başlatılırken bir hata oluştu:\n{ex.Message}",
+                "Başlatma Hatası",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+            return;
+        }
+
+        Application.Run(new TransactionForm());
+    }
 }
