@@ -126,15 +126,6 @@ public static class DbInitializer
     {
         Transaction transaction = new(amount, date, description, category.Id, account.Id);
         list.Add(transaction);
-
-        if (category.Type == CategoryType.Gelir)
-        {
-            account.Deposit(amount);
-        }
-        else
-        {
-            account.Withdraw(amount);
-        }
     }
 
     private static DateTime CreateSafeDate(int year, int month, int desiredDay, DateTime today)

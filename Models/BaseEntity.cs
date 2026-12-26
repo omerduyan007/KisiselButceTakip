@@ -7,6 +7,10 @@ public abstract class BaseEntity
 {
     private int _id;
 
+    protected BaseEntity()
+    {
+    }
+
     public int Id
     {
         get => _id;
