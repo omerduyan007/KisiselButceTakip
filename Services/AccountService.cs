@@ -23,7 +23,7 @@ public class AccountService
         }
         catch (Exception ex)
         {
-            return ServiceResult<List<Account>>.Fail($"Hesaplar listelenirken bir hata oluştu: {ex.Message}");
+            return ServiceResult<List<Account>>.Fail($"Hesaplar listelenirken bir hata oluştu: {ErrorMessages.Clean(ex)}");
         }
     }
 
@@ -46,11 +46,11 @@ public class AccountService
         }
         catch (ArgumentException ex)
         {
-            return ServiceResult.Fail(ex.Message);
+            return ServiceResult.Fail(ErrorMessages.Clean(ex));
         }
         catch (Exception ex)
         {
-            return ServiceResult.Fail($"Hesap eklenirken bir hata oluştu: {ex.Message}");
+            return ServiceResult.Fail($"Hesap eklenirken bir hata oluştu: {ErrorMessages.Clean(ex)}");
         }
     }
 
@@ -80,11 +80,11 @@ public class AccountService
         }
         catch (ArgumentException ex)
         {
-            return ServiceResult.Fail(ex.Message);
+            return ServiceResult.Fail(ErrorMessages.Clean(ex));
         }
         catch (Exception ex)
         {
-            return ServiceResult.Fail($"Hesap güncellenirken bir hata oluştu: {ex.Message}");
+            return ServiceResult.Fail($"Hesap güncellenirken bir hata oluştu: {ErrorMessages.Clean(ex)}");
         }
     }
 
@@ -115,7 +115,7 @@ public class AccountService
         }
         catch (Exception ex)
         {
-            return ServiceResult.Fail($"Hesap silinirken bir hata oluştu: {ex.Message}");
+            return ServiceResult.Fail($"Hesap silinirken bir hata oluştu: {ErrorMessages.Clean(ex)}");
         }
     }
 }

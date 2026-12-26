@@ -24,7 +24,7 @@ public class CategoryService
         }
         catch (Exception ex)
         {
-            return ServiceResult<List<Category>>.Fail($"Kategoriler listelenirken bir hata oluştu: {ex.Message}");
+            return ServiceResult<List<Category>>.Fail($"Kategoriler listelenirken bir hata oluştu: {ErrorMessages.Clean(ex)}");
         }
     }
 
@@ -47,11 +47,11 @@ public class CategoryService
         }
         catch (ArgumentException ex)
         {
-            return ServiceResult.Fail(ex.Message);
+            return ServiceResult.Fail(ErrorMessages.Clean(ex));
         }
         catch (Exception ex)
         {
-            return ServiceResult.Fail($"Kategori eklenirken bir hata oluştu: {ex.Message}");
+            return ServiceResult.Fail($"Kategori eklenirken bir hata oluştu: {ErrorMessages.Clean(ex)}");
         }
     }
 
@@ -81,11 +81,11 @@ public class CategoryService
         }
         catch (ArgumentException ex)
         {
-            return ServiceResult.Fail(ex.Message);
+            return ServiceResult.Fail(ErrorMessages.Clean(ex));
         }
         catch (Exception ex)
         {
-            return ServiceResult.Fail($"Kategori güncellenirken bir hata oluştu: {ex.Message}");
+            return ServiceResult.Fail($"Kategori güncellenirken bir hata oluştu: {ErrorMessages.Clean(ex)}");
         }
     }
 
@@ -116,7 +116,7 @@ public class CategoryService
         }
         catch (Exception ex)
         {
-            return ServiceResult.Fail($"Kategori silinirken bir hata oluştu: {ex.Message}");
+            return ServiceResult.Fail($"Kategori silinirken bir hata oluştu: {ErrorMessages.Clean(ex)}");
         }
     }
 }

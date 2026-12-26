@@ -66,7 +66,7 @@ public class BudgetService
         }
         catch (Exception ex)
         {
-            return ServiceResult<List<BudgetSummary>>.Fail($"Bütçe durumu hesaplanırken bir hata oluştu: {ex.Message}");
+            return ServiceResult<List<BudgetSummary>>.Fail($"Bütçe durumu hesaplanırken bir hata oluştu: {ErrorMessages.Clean(ex)}");
         }
     }
 
@@ -108,11 +108,11 @@ public class BudgetService
         }
         catch (ArgumentException ex)
         {
-            return ServiceResult.Fail(ex.Message);
+            return ServiceResult.Fail(ErrorMessages.Clean(ex));
         }
         catch (Exception ex)
         {
-            return ServiceResult.Fail($"Bütçe limiti eklenirken bir hata oluştu: {ex.Message}");
+            return ServiceResult.Fail($"Bütçe limiti eklenirken bir hata oluştu: {ErrorMessages.Clean(ex)}");
         }
     }
 
@@ -150,11 +150,11 @@ public class BudgetService
         }
         catch (ArgumentException ex)
         {
-            return ServiceResult.Fail(ex.Message);
+            return ServiceResult.Fail(ErrorMessages.Clean(ex));
         }
         catch (Exception ex)
         {
-            return ServiceResult.Fail($"Bütçe limiti güncellenirken bir hata oluştu: {ex.Message}");
+            return ServiceResult.Fail($"Bütçe limiti güncellenirken bir hata oluştu: {ErrorMessages.Clean(ex)}");
         }
     }
 
@@ -179,7 +179,7 @@ public class BudgetService
         }
         catch (Exception ex)
         {
-            return ServiceResult.Fail($"Bütçe limiti silinirken bir hata oluştu: {ex.Message}");
+            return ServiceResult.Fail($"Bütçe limiti silinirken bir hata oluştu: {ErrorMessages.Clean(ex)}");
         }
     }
 }

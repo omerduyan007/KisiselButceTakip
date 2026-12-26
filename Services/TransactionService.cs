@@ -19,7 +19,7 @@ public class TransactionService
         }
         catch (Exception ex)
         {
-            return ServiceResult<List<Transaction>>.Fail($"İşlemler listelenirken bir hata oluştu: {ex.Message}");
+            return ServiceResult<List<Transaction>>.Fail($"İşlemler listelenirken bir hata oluştu: {ErrorMessages.Clean(ex)}");
         }
     }
 
@@ -34,7 +34,7 @@ public class TransactionService
         }
         catch (Exception ex)
         {
-            return ServiceResult<List<Transaction>>.Fail($"Aylık işlemler listelenirken bir hata oluştu: {ex.Message}");
+            return ServiceResult<List<Transaction>>.Fail($"Aylık işlemler listelenirken bir hata oluştu: {ErrorMessages.Clean(ex)}");
         }
     }
 
@@ -49,7 +49,7 @@ public class TransactionService
         }
         catch (Exception ex)
         {
-            return ServiceResult<Transaction?>.Fail($"İşlem bilgisi alınırken bir hata oluştu: {ex.Message}");
+            return ServiceResult<Transaction?>.Fail($"İşlem bilgisi alınırken bir hata oluştu: {ErrorMessages.Clean(ex)}");
         }
     }
 
@@ -99,11 +99,11 @@ public class TransactionService
         }
         catch (ArgumentException ex)
         {
-            return ServiceResult.Fail(ex.Message);
+            return ServiceResult.Fail(ErrorMessages.Clean(ex));
         }
         catch (Exception ex)
         {
-            return ServiceResult.Fail($"İşlem eklenirken bir hata oluştu: {ex.Message}");
+            return ServiceResult.Fail($"İşlem eklenirken bir hata oluştu: {ErrorMessages.Clean(ex)}");
         }
     }
 
@@ -164,11 +164,11 @@ public class TransactionService
         }
         catch (ArgumentException ex)
         {
-            return ServiceResult.Fail(ex.Message);
+            return ServiceResult.Fail(ErrorMessages.Clean(ex));
         }
         catch (Exception ex)
         {
-            return ServiceResult.Fail($"İşlem güncellenirken bir hata oluştu: {ex.Message}");
+            return ServiceResult.Fail($"İşlem güncellenirken bir hata oluştu: {ErrorMessages.Clean(ex)}");
         }
     }
 
@@ -194,7 +194,7 @@ public class TransactionService
         }
         catch (Exception ex)
         {
-            return ServiceResult.Fail($"İşlem silinirken bir hata oluştu: {ex.Message}");
+            return ServiceResult.Fail($"İşlem silinirken bir hata oluştu: {ErrorMessages.Clean(ex)}");
         }
     }
 }
