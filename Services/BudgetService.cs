@@ -46,6 +46,7 @@ public class BudgetService
 
                 summaries.Add(new BudgetSummary
                 {
+                    BudgetId = budget.Id,
                     CategoryId = budget.CategoryId,
                     CategoryName = budget.Category?.Name ?? $"Kategori #{budget.CategoryId}",
                     Month = budget.Month,
@@ -135,6 +136,17 @@ public class BudgetService
             if (!context.Budgets.Any(b => b.Id == budget.Id))
             {
                 return ServiceResult.Fail("Güncellenecek bütçe kaydı bulunamadı.");
+            }
+
+            bool duplicateExists = context.Budgets.Any(b =>
+                b.Id != budget.Id &&
+                b.CategoryId == budget.CategoryId &&
+                b.Month == budget.Month &&
+                b.Year == budget.Year);
+
+            if (duplicateExists)
+            {
+                return ServiceResult.Fail("Bu kategori ve dönem için zaten başka bir bütçe limiti tanımlı.");
             }
 
             Budget entityToUpdate = new(budget.CategoryId, budget.Month, budget.Year, budget.MonthlyLimit)

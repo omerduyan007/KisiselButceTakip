@@ -5,6 +5,8 @@ namespace KisiselButceTakip.Services;
 /// </summary>
 public class BudgetSummary
 {
+    public int BudgetId { get; set; }
+
     public int CategoryId { get; set; }
 
     public string CategoryName { get; set; } = string.Empty;

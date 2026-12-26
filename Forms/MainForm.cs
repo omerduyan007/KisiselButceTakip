@@ -120,28 +120,32 @@ public class MainForm : XtraForm
             CreateSummaryCard("Net Bakiye", Color.FromArgb(227, 242, 253), Color.FromArgb(13, 71, 161), out _lblNetValue),
             2, 0);
 
-        // 4 büyük navigasyon butonu (2x2)
+        // 5 büyük navigasyon butonu
         TableLayoutPanel buttonsPanel = new()
         {
             Dock = DockStyle.Fill,
             ColumnCount = 2,
-            RowCount = 2,
+            RowCount = 3,
             Padding = new Padding(0, 10, 0, 0)
         };
         buttonsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
         buttonsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
-        buttonsPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 50f));
-        buttonsPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 50f));
+        buttonsPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33f));
+        buttonsPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33f));
+        buttonsPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 33.34f));
 
         SimpleButton btnTransactions = CreateMenuButton("İşlemler", (_, _) => OpenDialogForm(() => new TransactionForm()));
         SimpleButton btnCategories = CreateMenuButton("Kategoriler", (_, _) => OpenDialogForm(() => new CategoryForm()));
         SimpleButton btnAccounts = CreateMenuButton("Hesaplar", (_, _) => OpenDialogForm(() => new AccountForm()));
         SimpleButton btnBudgets = CreateMenuButton("Bütçeler", (_, _) => OpenDialogForm(() => new BudgetForm()));
+        SimpleButton btnAiAdvice = CreateMenuButton("Yapay Zeka Önerisi", (_, _) => OpenDialogForm(() => new AiAdviceForm()));
 
         buttonsPanel.Controls.Add(btnTransactions, 0, 0);
         buttonsPanel.Controls.Add(btnCategories, 1, 0);
         buttonsPanel.Controls.Add(btnAccounts, 0, 1);
         buttonsPanel.Controls.Add(btnBudgets, 1, 1);
+        buttonsPanel.Controls.Add(btnAiAdvice, 0, 2);
+        buttonsPanel.SetColumnSpan(btnAiAdvice, 2);
 
         root.Controls.Add(filterPanel, 0, 0);
         root.Controls.Add(cardsPanel, 0, 1);
