@@ -7,6 +7,16 @@ namespace KisiselButceTakip.Services;
 /// </summary>
 public class RuleBasedAdvisor : IAdvisor
 {
+    private static readonly HashSet<string> FixedExpenseCategories = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Kira",
+        "Fatura",
+        "Faturalar",
+        "Aidat",
+        "Sigorta",
+        "Kredi"
+    };
+
     public string Name => "Kural tabanlı";
 
     public Task<string> GetAdviceAsync(MonthlySummary summary)
@@ -78,8 +88,30 @@ public class RuleBasedAdvisor : IAdvisor
 
         if (topExpense.HasValue)
         {
-            decimal targetCut = Math.Round(topExpense.Value.Value * 0.10m, 2);
-            lines.Add($"• Öneri: En yüksek gider kaleminiz olan \"{topExpense.Value.Key}\" harcamalarını %10 azaltarak ayda yaklaşık {targetCut:N2} TL tasarruf edebilirsiniz.");
+            if (FixedExpenseCategories.Contains(topExpense.Value.Key))
+            {
+                decimal fixedShare = summary.TotalExpense > 0m
+                    ? Math.Round((topExpense.Value.Value / summary.TotalExpense) * 100m, 1)
+                    : 0m;
+                lines.Add($"• {topExpense.Value.Key} toplam giderinizin %{fixedShare:N1}'ini oluşturuyor, sabit bir gider olduğu için azaltması zordur.");
+
+                KeyValuePair<string, decimal>? topVariableExpense = summary.ExpenseByCategory
+                    .Where(kv => !FixedExpenseCategories.Contains(kv.Key))
+                    .OrderByDescending(kv => kv.Value)
+                    .Cast<KeyValuePair<string, decimal>?>()
+                    .FirstOrDefault();
+
+                if (topVariableExpense.HasValue)
+                {
+                    decimal targetCut = Math.Round(topVariableExpense.Value.Value * 0.10m, 2);
+                    lines.Add($"• Öneri: Değişken giderler arasında en yüksek kalem {topVariableExpense.Value.Key} ({topVariableExpense.Value.Value:N2} TL); %10 azaltarak ayda yaklaşık {targetCut:N2} TL tasarruf edebilirsiniz.");
+                }
+            }
+            else
+            {
+                decimal targetCut = Math.Round(topExpense.Value.Value * 0.10m, 2);
+                lines.Add($"• Öneri: En yüksek gider kaleminiz olan \"{topExpense.Value.Key}\" harcamalarını %10 azaltarak ayda yaklaşık {targetCut:N2} TL tasarruf edebilirsiniz.");
+            }
         }
 
         lines.Add("• Öneri: Sabit fatura ve abonelikleri gözden geçirip kullanılmayanları iptal ederek düzenli nakit akışınızı güçlendirin.");

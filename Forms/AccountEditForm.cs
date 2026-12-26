@@ -34,7 +34,7 @@ public class AccountEditForm : XtraForm
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;
-        ClientSize = new Size(380, 185);
+        ClientSize = new Size(430, 185);
 
         TableLayoutPanel table = new()
         {
@@ -43,7 +43,7 @@ public class AccountEditForm : XtraForm
             RowCount = 3,
             Padding = new Padding(16)
         };
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 100));
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 155));
         table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         table.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
         table.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
@@ -69,7 +69,7 @@ public class AccountEditForm : XtraForm
         _spBalance.Properties.EditFormat.FormatString = "N2";
 
         AddFormRow(table, 0, "Hesap Adı:", _txtName);
-        AddFormRow(table, 1, "Bakiye (TL):", _spBalance);
+        AddFormRow(table, 1, "Başlangıç Bakiyesi (TL):", _spBalance);
 
         FlowLayoutPanel buttonPanel = new()
         {

@@ -121,6 +121,7 @@ public class GeminiAdvisor : IAdvisor
         }
 
         sb.AppendLine();
+        sb.AppendLine("Kira, fatura gibi sabit giderlerin azaltılmasını önerme; değişken giderlere odaklan.");
         sb.AppendLine("Bu verilere göre Türkçe olarak en fazla 5 kısa madde halinde somut tasarruf önerisi yaz. Giriş veya kapanış paragrafı ekleme, sadece maddeleri ver.");
 
         return sb.ToString();

@@ -118,7 +118,7 @@ public class AccountForm : XtraForm
         GridColumn colName = _gridView.Columns.AddVisible(nameof(Account.Name), "Hesap Adı");
         colName.Width = 280;
 
-        GridColumn colBalance = _gridView.Columns.AddVisible(nameof(Account.Balance), "Bakiye (TL)");
+        GridColumn colBalance = _gridView.Columns.AddVisible(nameof(Account.Balance), "Başlangıç Bakiyesi (TL)");
         colBalance.DisplayFormat.FormatType = FormatType.Numeric;
         colBalance.DisplayFormat.FormatString = "N2";
         colBalance.Width = 150;
@@ -150,7 +150,7 @@ public class AccountForm : XtraForm
         _gridView.BestFitColumns();
 
         decimal totalBalance = accounts.Sum(a => a.Balance);
-        _lblSummary.Text = $"Hesap Sayısı: {accounts.Count}   |   Toplam Bakiye: {totalBalance:N2} TL";
+        _lblSummary.Text = $"Hesap Sayısı: {accounts.Count}   |   Toplam Başlangıç Bakiyesi: {totalBalance:N2} TL";
     }
 
     private Account? GetSelectedAccount()
