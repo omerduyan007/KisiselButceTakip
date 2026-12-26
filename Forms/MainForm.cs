@@ -1,8 +1,11 @@
 using DevExpress.Utils;
+using DevExpress.XtraCharts;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
 using KisiselButceTakip.Models;
 using KisiselButceTakip.Services;
+using ChartSeries = DevExpress.XtraCharts.Series;
+using Padding = System.Windows.Forms.Padding;
 using Transaction = KisiselButceTakip.Models.Transaction;
 
 namespace KisiselButceTakip.Forms;
@@ -19,6 +22,8 @@ public class MainForm : XtraForm
     private LabelControl _lblIncomeValue = null!;
     private LabelControl _lblExpenseValue = null!;
     private LabelControl _lblNetValue = null!;
+    private ChartControl _expenseChart = null!;
+    private ChartSeries _expenseSeries = null!;
 
     private bool _isInitializing = true;
 
@@ -33,8 +38,8 @@ public class MainForm : XtraForm
     {
         Text = "Kişisel Bütçe Takip";
         StartPosition = FormStartPosition.CenterScreen;
-        MinimumSize = new Size(780, 560);
-        ClientSize = new Size(860, 600);
+        MinimumSize = new Size(920, 600);
+        ClientSize = new Size(1060, 660);
 
         // Üst tam genişlik koyu mavi başlık paneli
         PanelControl headerPanel = new()
@@ -145,13 +150,23 @@ public class MainForm : XtraForm
             CreateSummaryCard("Net Bakiye", Color.FromArgb(227, 242, 253), Color.FromArgb(13, 71, 161), out _lblNetValue),
             2, 0);
 
+        // Alt bölüm: solda 5 yönetim butonu, sağda kategoriye göre harcama halka grafiği
+        TableLayoutPanel bottomContent = new()
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 1,
+            Padding = new Padding(0, 10, 0, 0)
+        };
+        bottomContent.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48f));
+        bottomContent.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52f));
+
         // 5 büyük navigasyon butonu
         TableLayoutPanel buttonsPanel = new()
         {
             Dock = DockStyle.Fill,
             ColumnCount = 2,
-            RowCount = 3,
-            Padding = new Padding(0, 10, 0, 0)
+            RowCount = 3
         };
         buttonsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
         buttonsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
@@ -172,12 +187,44 @@ public class MainForm : XtraForm
         buttonsPanel.Controls.Add(btnAiAdvice, 0, 2);
         buttonsPanel.SetColumnSpan(btnAiAdvice, 2);
 
+        _expenseChart = CreateExpenseChart();
+
+        bottomContent.Controls.Add(buttonsPanel, 0, 0);
+        bottomContent.Controls.Add(_expenseChart, 1, 0);
+
         root.Controls.Add(filterPanel, 0, 0);
         root.Controls.Add(cardsPanel, 0, 1);
-        root.Controls.Add(buttonsPanel, 0, 2);
+        root.Controls.Add(bottomContent, 0, 2);
 
         Controls.Add(root);
         Controls.Add(headerPanel);
+    }
+
+    private ChartControl CreateExpenseChart()
+    {
+        ChartControl chart = new()
+        {
+            Dock = DockStyle.Fill,
+            Margin = new Padding(10, 8, 6, 8)
+        };
+
+        chart.Titles.Add(new ChartTitle
+        {
+            Text = "Kategoriye Göre Harcama",
+            Font = new Font("Segoe UI", 11.5f, FontStyle.Bold)
+        });
+
+        chart.Legend.Visibility = DefaultBoolean.True;
+
+        _expenseSeries = new ChartSeries("Kategoriye Göre Harcama", ViewType.Doughnut)
+        {
+            LabelsVisibility = DefaultBoolean.True,
+            LegendTextPattern = "{A}"
+        };
+        _expenseSeries.Label.TextPattern = "{A}: {VP:p1}";
+
+        chart.Series.Add(_expenseSeries);
+        return chart;
     }
 
     private static PanelControl CreateSummaryCard(string title, Color backColor, Color accentColor, out LabelControl valueLabel)
@@ -287,5 +334,36 @@ public class MainForm : XtraForm
         _lblNetValue.Appearance.ForeColor = netBalance >= 0m
             ? Color.FromArgb(13, 71, 161)
             : Color.FromArgb(155, 28, 28);
+
+        UpdateExpenseChart(transactions);
+    }
+
+    private void UpdateExpenseChart(List<Transaction> transactions)
+    {
+        _expenseSeries.Points.Clear();
+
+        Dictionary<string, decimal> expenseByCategory = new();
+        foreach (Transaction transaction in transactions)
+        {
+            if (transaction.Category?.Type != CategoryType.Gider)
+            {
+                continue;
+            }
+
+            string categoryName = transaction.Category.Name;
+            if (expenseByCategory.TryGetValue(categoryName, out decimal currentTotal))
+            {
+                expenseByCategory[categoryName] = currentTotal + transaction.Amount;
+            }
+            else
+            {
+                expenseByCategory[categoryName] = transaction.Amount;
+            }
+        }
+
+        foreach (KeyValuePair<string, decimal> item in expenseByCategory.OrderByDescending(kv => kv.Value))
+        {
+            _expenseSeries.Points.Add(new SeriesPoint(item.Key, Convert.ToDouble(item.Value)));
+        }
     }
 }
