@@ -109,6 +109,7 @@ public class TransactionForm : XtraForm
             Width = 90,
             Height = 30
         };
+        ApplyButtonStyle(_btnAdd, Color.FromArgb(46, 139, 87));
         _btnAdd.Click += BtnAdd_Click;
 
         _btnEdit = new SimpleButton
@@ -118,6 +119,7 @@ public class TransactionForm : XtraForm
             Width = 90,
             Height = 30
         };
+        ApplyButtonStyle(_btnEdit, Color.FromArgb(30, 111, 217));
         _btnEdit.Click += BtnEdit_Click;
 
         _btnDelete = new SimpleButton
@@ -127,6 +129,7 @@ public class TransactionForm : XtraForm
             Width = 90,
             Height = 30
         };
+        ApplyButtonStyle(_btnDelete, Color.FromArgb(214, 69, 69));
         _btnDelete.Click += BtnDelete_Click;
 
         topPanel.Controls.AddRange(new Control[]
@@ -175,6 +178,7 @@ public class TransactionForm : XtraForm
     {
         _gridView.OptionsBehavior.Editable = false;
         _gridView.OptionsView.ShowGroupPanel = false;
+        _gridView.OptionsView.EnableAppearanceEvenRow = true;
         _gridView.OptionsSelection.EnableAppearanceFocusedCell = false;
 
         _gridView.Columns.Clear();
@@ -198,7 +202,44 @@ public class TransactionForm : XtraForm
         colAmount.DisplayFormat.FormatString = "N2";
         colAmount.Width = 120;
 
+        _gridView.RowCellStyle += GridView_RowCellStyle;
         _gridView.DoubleClick += (_, _) => EditSelectedTransaction();
+    }
+
+    private static void ApplyButtonStyle(SimpleButton button, Color backColor)
+    {
+        button.Appearance.BackColor = backColor;
+        button.Appearance.ForeColor = Color.White;
+        button.Appearance.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
+        button.Appearance.Options.UseBackColor = true;
+        button.Appearance.Options.UseForeColor = true;
+        button.Appearance.Options.UseFont = true;
+    }
+
+    private void GridView_RowCellStyle(object sender, RowCellStyleEventArgs e)
+    {
+        if (e.RowHandle < 0 || e.Column.FieldName != nameof(Transaction.Amount))
+        {
+            return;
+        }
+
+        if (_gridView.GetRow(e.RowHandle) is not Transaction transaction || transaction.Category is null)
+        {
+            return;
+        }
+
+        if (transaction.Category.Type == CategoryType.Gelir)
+        {
+            e.Appearance.ForeColor = Color.FromArgb(46, 139, 87);
+        }
+        else if (transaction.Category.Type == CategoryType.Gider)
+        {
+            e.Appearance.ForeColor = Color.FromArgb(214, 69, 69);
+        }
+
+        e.Appearance.Font = new Font(e.Appearance.Font, FontStyle.Bold);
+        e.Appearance.Options.UseForeColor = true;
+        e.Appearance.Options.UseFont = true;
     }
 
     private void FilterChanged(object? sender, EventArgs e)

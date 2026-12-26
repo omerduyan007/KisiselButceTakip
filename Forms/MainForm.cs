@@ -33,8 +33,32 @@ public class MainForm : XtraForm
     {
         Text = "Kişisel Bütçe Takip";
         StartPosition = FormStartPosition.CenterScreen;
-        MinimumSize = new Size(760, 500);
-        ClientSize = new Size(840, 540);
+        MinimumSize = new Size(780, 560);
+        ClientSize = new Size(860, 600);
+
+        // Üst tam genişlik koyu mavi başlık paneli
+        PanelControl headerPanel = new()
+        {
+            Dock = DockStyle.Top,
+            Height = 64,
+            BorderStyle = BorderStyles.NoBorder,
+            Padding = new Padding(20, 0, 20, 0)
+        };
+        headerPanel.Appearance.BackColor = Color.FromArgb(24, 58, 108);
+        headerPanel.Appearance.Options.UseBackColor = true;
+
+        LabelControl lblHeader = new()
+        {
+            Text = "Kişisel Bütçe Takip",
+            Dock = DockStyle.Fill,
+            AutoSizeMode = LabelAutoSizeMode.None
+        };
+        lblHeader.Appearance.Font = new Font("Segoe UI", 18f, FontStyle.Bold);
+        lblHeader.Appearance.ForeColor = Color.White;
+        lblHeader.Appearance.TextOptions.VAlignment = VertAlignment.Center;
+        lblHeader.Appearance.Options.UseFont = true;
+        lblHeader.Appearance.Options.UseForeColor = true;
+        headerPanel.Controls.Add(lblHeader);
 
         TableLayoutPanel root = new()
         {
@@ -135,11 +159,11 @@ public class MainForm : XtraForm
         buttonsPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33f));
         buttonsPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 33.34f));
 
-        SimpleButton btnTransactions = CreateMenuButton("İşlemler", (_, _) => OpenDialogForm(() => new TransactionForm()));
-        SimpleButton btnCategories = CreateMenuButton("Kategoriler", (_, _) => OpenDialogForm(() => new CategoryForm()));
-        SimpleButton btnAccounts = CreateMenuButton("Hesaplar", (_, _) => OpenDialogForm(() => new AccountForm()));
-        SimpleButton btnBudgets = CreateMenuButton("Bütçeler", (_, _) => OpenDialogForm(() => new BudgetForm()));
-        SimpleButton btnAiAdvice = CreateMenuButton("Yapay Zeka Önerisi", (_, _) => OpenDialogForm(() => new AiAdviceForm()));
+        SimpleButton btnTransactions = CreateMenuButton("İşlemler", Color.FromArgb(30, 111, 217), (_, _) => OpenDialogForm(() => new TransactionForm()));
+        SimpleButton btnCategories = CreateMenuButton("Kategoriler", Color.FromArgb(46, 139, 87), (_, _) => OpenDialogForm(() => new CategoryForm()));
+        SimpleButton btnAccounts = CreateMenuButton("Hesaplar", Color.FromArgb(111, 66, 193), (_, _) => OpenDialogForm(() => new AccountForm()));
+        SimpleButton btnBudgets = CreateMenuButton("Bütçeler", Color.FromArgb(13, 148, 136), (_, _) => OpenDialogForm(() => new BudgetForm()));
+        SimpleButton btnAiAdvice = CreateMenuButton("Yapay Zeka Önerisi", Color.FromArgb(240, 138, 36), (_, _) => OpenDialogForm(() => new AiAdviceForm()));
 
         buttonsPanel.Controls.Add(btnTransactions, 0, 0);
         buttonsPanel.Controls.Add(btnCategories, 1, 0);
@@ -153,6 +177,7 @@ public class MainForm : XtraForm
         root.Controls.Add(buttonsPanel, 0, 2);
 
         Controls.Add(root);
+        Controls.Add(headerPanel);
     }
 
     private static PanelControl CreateSummaryCard(string title, Color backColor, Color accentColor, out LabelControl valueLabel)
@@ -184,7 +209,7 @@ public class MainForm : XtraForm
             Dock = DockStyle.Fill,
             AutoSizeMode = LabelAutoSizeMode.None
         };
-        valueLabel.Appearance.Font = new Font("Segoe UI", 18f, FontStyle.Bold);
+        valueLabel.Appearance.Font = new Font("Segoe UI", 20f, FontStyle.Bold);
         valueLabel.Appearance.ForeColor = accentColor;
         valueLabel.Appearance.TextOptions.VAlignment = VertAlignment.Center;
         valueLabel.Appearance.Options.UseFont = true;
@@ -196,7 +221,7 @@ public class MainForm : XtraForm
         return card;
     }
 
-    private static SimpleButton CreateMenuButton(string text, EventHandler onClick)
+    private static SimpleButton CreateMenuButton(string text, Color backColor, EventHandler onClick)
     {
         SimpleButton button = new()
         {
@@ -204,7 +229,11 @@ public class MainForm : XtraForm
             Dock = DockStyle.Fill,
             Margin = new Padding(8)
         };
-        button.Appearance.Font = new Font("Segoe UI", 14f, FontStyle.Bold);
+        button.Appearance.BackColor = backColor;
+        button.Appearance.ForeColor = Color.White;
+        button.Appearance.Font = new Font("Segoe UI", 13.5f, FontStyle.Bold);
+        button.Appearance.Options.UseBackColor = true;
+        button.Appearance.Options.UseForeColor = true;
         button.Appearance.Options.UseFont = true;
         button.Click += onClick;
         return button;

@@ -81,6 +81,10 @@ public class CategoryEditForm : XtraForm
             Height = 32,
             DialogResult = DialogResult.Cancel
         };
+        _btnCancel.Appearance.BackColor = Color.FromArgb(108, 117, 125);
+        _btnCancel.Appearance.ForeColor = Color.White;
+        _btnCancel.Appearance.Options.UseBackColor = true;
+        _btnCancel.Appearance.Options.UseForeColor = true;
 
         _btnSave = new SimpleButton
         {
@@ -88,6 +92,10 @@ public class CategoryEditForm : XtraForm
             Width = 90,
             Height = 32
         };
+        _btnSave.Appearance.BackColor = Color.FromArgb(46, 139, 87);
+        _btnSave.Appearance.ForeColor = Color.White;
+        _btnSave.Appearance.Options.UseBackColor = true;
+        _btnSave.Appearance.Options.UseForeColor = true;
         _btnSave.Click += BtnSave_Click;
 
         buttonPanel.Controls.Add(_btnCancel);

@@ -100,6 +100,12 @@ public class AiAdviceForm : XtraForm
             Width = 130,
             Height = 30
         };
+        _btnGenerate.Appearance.BackColor = Color.FromArgb(240, 138, 36);
+        _btnGenerate.Appearance.ForeColor = Color.White;
+        _btnGenerate.Appearance.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
+        _btnGenerate.Appearance.Options.UseBackColor = true;
+        _btnGenerate.Appearance.Options.UseForeColor = true;
+        _btnGenerate.Appearance.Options.UseFont = true;
         _btnGenerate.Click += BtnGenerate_Click;
 
         _lblSource = new LabelControl

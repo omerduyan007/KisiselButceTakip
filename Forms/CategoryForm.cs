@@ -48,6 +48,7 @@ public class CategoryForm : XtraForm
             Width = 90,
             Height = 30
         };
+        ApplyButtonStyle(_btnAdd, Color.FromArgb(46, 139, 87));
         _btnAdd.Click += BtnAdd_Click;
 
         _btnEdit = new SimpleButton
@@ -57,6 +58,7 @@ public class CategoryForm : XtraForm
             Width = 90,
             Height = 30
         };
+        ApplyButtonStyle(_btnEdit, Color.FromArgb(30, 111, 217));
         _btnEdit.Click += BtnEdit_Click;
 
         _btnDelete = new SimpleButton
@@ -66,6 +68,7 @@ public class CategoryForm : XtraForm
             Width = 90,
             Height = 30
         };
+        ApplyButtonStyle(_btnDelete, Color.FromArgb(214, 69, 69));
         _btnDelete.Click += BtnDelete_Click;
 
         topPanel.Controls.AddRange(new Control[] { _btnAdd, _btnEdit, _btnDelete });
@@ -88,6 +91,7 @@ public class CategoryForm : XtraForm
     {
         _gridView.OptionsBehavior.Editable = false;
         _gridView.OptionsView.ShowGroupPanel = false;
+        _gridView.OptionsView.EnableAppearanceEvenRow = true;
         _gridView.OptionsSelection.EnableAppearanceFocusedCell = false;
 
         _gridView.Columns.Clear();
@@ -99,6 +103,16 @@ public class CategoryForm : XtraForm
         colType.Width = 140;
 
         _gridView.DoubleClick += (_, _) => EditSelectedCategory();
+    }
+
+    private static void ApplyButtonStyle(SimpleButton button, Color backColor)
+    {
+        button.Appearance.BackColor = backColor;
+        button.Appearance.ForeColor = Color.White;
+        button.Appearance.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
+        button.Appearance.Options.UseBackColor = true;
+        button.Appearance.Options.UseForeColor = true;
+        button.Appearance.Options.UseFont = true;
     }
 
     private void LoadCategories()

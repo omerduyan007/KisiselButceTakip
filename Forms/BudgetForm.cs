@@ -104,6 +104,7 @@ public class BudgetForm : XtraForm
             Width = 90,
             Height = 30
         };
+        ApplyButtonStyle(_btnAdd, Color.FromArgb(46, 139, 87));
         _btnAdd.Click += BtnAdd_Click;
 
         _btnEdit = new SimpleButton
@@ -113,6 +114,7 @@ public class BudgetForm : XtraForm
             Width = 90,
             Height = 30
         };
+        ApplyButtonStyle(_btnEdit, Color.FromArgb(30, 111, 217));
         _btnEdit.Click += BtnEdit_Click;
 
         _btnDelete = new SimpleButton
@@ -122,6 +124,7 @@ public class BudgetForm : XtraForm
             Width = 90,
             Height = 30
         };
+        ApplyButtonStyle(_btnDelete, Color.FromArgb(214, 69, 69));
         _btnDelete.Click += BtnDelete_Click;
 
         topPanel.Controls.AddRange(new Control[]
@@ -185,6 +188,16 @@ public class BudgetForm : XtraForm
 
         _gridView.RowStyle += GridView_RowStyle;
         _gridView.DoubleClick += (_, _) => EditSelectedBudget();
+    }
+
+    private static void ApplyButtonStyle(SimpleButton button, Color backColor)
+    {
+        button.Appearance.BackColor = backColor;
+        button.Appearance.ForeColor = Color.White;
+        button.Appearance.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
+        button.Appearance.Options.UseBackColor = true;
+        button.Appearance.Options.UseForeColor = true;
+        button.Appearance.Options.UseFont = true;
     }
 
     private void GridView_RowStyle(object sender, RowStyleEventArgs e)

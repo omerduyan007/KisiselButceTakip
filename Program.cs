@@ -15,6 +15,23 @@ static class Program
 
         try
         {
+            DevExpress.Skins.SkinManager.EnableFormSkins();
+            DevExpress.LookAndFeel.UserLookAndFeel.Default.SetSkinStyle("WXI");
+        }
+        catch
+        {
+            try
+            {
+                DevExpress.LookAndFeel.UserLookAndFeel.Default.SetSkinStyle("Office 2019 Colorful");
+            }
+            catch
+            {
+                // Tema yüklenemezse varsayılan tema ile devam edilir.
+            }
+        }
+
+        try
+        {
             using AppDbContext context = new();
             DbInitializer.Initialize(context);
         }
