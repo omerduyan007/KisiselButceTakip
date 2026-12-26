@@ -7,6 +7,7 @@ using DevExpress.XtraGrid.Views.Base;
 using DevExpress.XtraGrid.Views.Grid;
 using KisiselButceTakip.Models;
 using KisiselButceTakip.Services;
+using Transaction = KisiselButceTakip.Models.Transaction;
 
 namespace KisiselButceTakip.Forms;
 

@@ -3,6 +3,7 @@ using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
 using KisiselButceTakip.Models;
 using KisiselButceTakip.Services;
+using Transaction = KisiselButceTakip.Models.Transaction;
 
 namespace KisiselButceTakip.Forms;
 
