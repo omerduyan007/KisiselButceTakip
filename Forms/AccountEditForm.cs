@@ -1,0 +1,173 @@
+using DevExpress.Utils;
+using DevExpress.XtraEditors;
+using KisiselButceTakip.Models;
+using KisiselButceTakip.Services;
+
+namespace KisiselButceTakip.Forms;
+
+/// <summary>
+/// Yeni hesap eklemek veya mevcut bir hesabı düzenlemek için kullanılan modal penceredir.
+/// </summary>
+public class AccountEditForm : XtraForm
+{
+    private readonly AccountService _accountService;
+    private readonly Account? _editingAccount;
+
+    private TextEdit _txtName = null!;
+    private SpinEdit _spBalance = null!;
+    private SimpleButton _btnSave = null!;
+    private SimpleButton _btnCancel = null!;
+
+    public AccountEditForm(AccountService accountService, Account? accountToEdit = null)
+    {
+        _accountService = accountService ?? throw new ArgumentNullException(nameof(accountService));
+        _editingAccount = accountToEdit;
+
+        InitializeLayout();
+        BindInitialValues();
+    }
+
+    private void InitializeLayout()
+    {
+        Text = _editingAccount is null ? "Yeni Hesap Ekle" : "Hesap Düzenle";
+        StartPosition = FormStartPosition.CenterParent;
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        MaximizeBox = false;
+        MinimizeBox = false;
+        ClientSize = new Size(380, 185);
+
+        TableLayoutPanel table = new()
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 3,
+            Padding = new Padding(16)
+        };
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 100));
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        table.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+        table.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+        table.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        _txtName = new TextEdit
+        {
+            Dock = DockStyle.Fill
+        };
+        _txtName.Properties.MaxLength = 100;
+
+        _spBalance = new SpinEdit
+        {
+            Dock = DockStyle.Fill
+        };
+        _spBalance.Properties.MinValue = -100000000m;
+        _spBalance.Properties.MaxValue = 100000000m;
+        _spBalance.Properties.Increment = 100m;
+        _spBalance.Properties.IsFloatValue = true;
+        _spBalance.Properties.DisplayFormat.FormatType = FormatType.Numeric;
+        _spBalance.Properties.DisplayFormat.FormatString = "N2";
+        _spBalance.Properties.EditFormat.FormatType = FormatType.Numeric;
+        _spBalance.Properties.EditFormat.FormatString = "N2";
+
+        AddFormRow(table, 0, "Hesap Adı:", _txtName);
+        AddFormRow(table, 1, "Bakiye (TL):", _spBalance);
+
+        FlowLayoutPanel buttonPanel = new()
+        {
+            Dock = DockStyle.Fill,
+            FlowDirection = FlowDirection.RightToLeft,
+            Padding = new Padding(0, 10, 0, 0)
+        };
+
+        _btnCancel = new SimpleButton
+        {
+            Text = "İptal",
+            Width = 90,
+            Height = 32,
+            DialogResult = DialogResult.Cancel
+        };
+
+        _btnSave = new SimpleButton
+        {
+            Text = "Kaydet",
+            Width = 90,
+            Height = 32
+        };
+        _btnSave.Click += BtnSave_Click;
+
+        buttonPanel.Controls.Add(_btnCancel);
+        buttonPanel.Controls.Add(_btnSave);
+
+        table.Controls.Add(buttonPanel, 0, 2);
+        table.SetColumnSpan(buttonPanel, 2);
+
+        Controls.Add(table);
+        AcceptButton = _btnSave;
+        CancelButton = _btnCancel;
+    }
+
+    private static void AddFormRow(TableLayoutPanel table, int rowIndex, string labelText, Control editor)
+    {
+        LabelControl label = new()
+        {
+            Text = labelText,
+            Dock = DockStyle.Fill,
+            AutoSizeMode = LabelAutoSizeMode.None
+        };
+        label.Appearance.TextOptions.VAlignment = VertAlignment.Center;
+
+        table.Controls.Add(label, 0, rowIndex);
+        table.Controls.Add(editor, 1, rowIndex);
+    }
+
+    private void BindInitialValues()
+    {
+        if (_editingAccount is not null)
+        {
+            _txtName.Text = _editingAccount.Name;
+            _spBalance.Value = _editingAccount.Balance;
+        }
+        else
+        {
+            _spBalance.Value = 0m;
+        }
+    }
+
+    private void BtnSave_Click(object? sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_txtName.Text))
+        {
+            MessageBox.Show("Hesap adı boş olamaz.", "Doğrulama Hatası", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            _txtName.Focus();
+            return;
+        }
+
+        try
+        {
+            Account account = new(_txtName.Text, _spBalance.Value);
+            ServiceResult result;
+
+            if (_editingAccount is null)
+            {
+                result = _accountService.Add(account);
+            }
+            else
+            {
+                account.Id = _editingAccount.Id;
+                result = _accountService.Update(account);
+            }
+
+            if (!result.Success)
+            {
+                MessageBox.Show(result.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            DialogResult = DialogResult.OK;
+            Close();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ErrorMessages.Clean(ex), "Doğrulama Hatası", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+}

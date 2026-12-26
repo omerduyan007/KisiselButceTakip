@@ -28,6 +28,6 @@ static class Program
             return;
         }
 
-        Application.Run(new TransactionForm());
+        Application.Run(new MainForm());
     }
 }

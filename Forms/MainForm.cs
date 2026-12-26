@@ -1,0 +1,257 @@
+using DevExpress.Utils;
+using DevExpress.XtraEditors;
+using DevExpress.XtraEditors.Controls;
+using KisiselButceTakip.Models;
+using KisiselButceTakip.Services;
+
+namespace KisiselButceTakip.Forms;
+
+/// <summary>
+/// Seçili aya ait gelir, gider ve net bakiye özet kartlarını gösteren ve yönetim formlarına erişim sağlayan ana penceredir.
+/// </summary>
+public class MainForm : XtraForm
+{
+    private readonly TransactionService _transactionService = new();
+
+    private ComboBoxEdit _cmbMonth = null!;
+    private SpinEdit _spYear = null!;
+    private LabelControl _lblIncomeValue = null!;
+    private LabelControl _lblExpenseValue = null!;
+    private LabelControl _lblNetValue = null!;
+
+    private bool _isInitializing = true;
+
+    public MainForm()
+    {
+        InitializeLayout();
+        _isInitializing = false;
+        RefreshSummaryCards();
+    }
+
+    private void InitializeLayout()
+    {
+        Text = "Kişisel Bütçe Takip";
+        StartPosition = FormStartPosition.CenterScreen;
+        MinimumSize = new Size(760, 500);
+        ClientSize = new Size(840, 540);
+
+        TableLayoutPanel root = new()
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 3,
+            Padding = new Padding(20)
+        };
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 145));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        // Üst dönem seçimi
+        PanelControl filterPanel = new()
+        {
+            Dock = DockStyle.Fill,
+            BorderStyle = BorderStyles.NoBorder
+        };
+
+        LabelControl lblPeriod = new()
+        {
+            Text = "Dönem:",
+            Location = new Point(4, 15),
+            AutoSizeMode = LabelAutoSizeMode.Default
+        };
+        lblPeriod.Appearance.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
+
+        _cmbMonth = new ComboBoxEdit
+        {
+            Location = new Point(70, 12),
+            Width = 140
+        };
+        _cmbMonth.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
+        _cmbMonth.Properties.Items.AddRange(new object[]
+        {
+            "Ocak",
+            "Şubat",
+            "Mart",
+            "Nisan",
+            "Mayıs",
+            "Haziran",
+            "Temmuz",
+            "Ağustos",
+            "Eylül",
+            "Ekim",
+            "Kasım",
+            "Aralık"
+        });
+        _cmbMonth.SelectedIndex = DateTime.Today.Month - 1;
+        _cmbMonth.SelectedIndexChanged += FilterChanged;
+
+        _spYear = new SpinEdit
+        {
+            Location = new Point(220, 12),
+            Width = 90
+        };
+        _spYear.Properties.MinValue = 2000;
+        _spYear.Properties.MaxValue = 2100;
+        _spYear.Properties.IsFloatValue = false;
+        _spYear.Value = DateTime.Today.Year;
+        _spYear.EditValueChanged += FilterChanged;
+
+        filterPanel.Controls.AddRange(new Control[] { lblPeriod, _cmbMonth, _spYear });
+
+        // Özet kartları
+        TableLayoutPanel cardsPanel = new()
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 3,
+            RowCount = 1,
+            Padding = new Padding(0, 8, 0, 12)
+        };
+        cardsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));
+        cardsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));
+        cardsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.34f));
+
+        cardsPanel.Controls.Add(
+            CreateSummaryCard("Toplam Gelir", Color.FromArgb(223, 245, 225), Color.FromArgb(27, 94, 32), out _lblIncomeValue),
+            0, 0);
+        cardsPanel.Controls.Add(
+            CreateSummaryCard("Toplam Gider", Color.FromArgb(253, 224, 224), Color.FromArgb(155, 28, 28), out _lblExpenseValue),
+            1, 0);
+        cardsPanel.Controls.Add(
+            CreateSummaryCard("Net Bakiye", Color.FromArgb(227, 242, 253), Color.FromArgb(13, 71, 161), out _lblNetValue),
+            2, 0);
+
+        // 4 büyük navigasyon butonu (2x2)
+        TableLayoutPanel buttonsPanel = new()
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 2,
+            Padding = new Padding(0, 10, 0, 0)
+        };
+        buttonsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+        buttonsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+        buttonsPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 50f));
+        buttonsPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 50f));
+
+        SimpleButton btnTransactions = CreateMenuButton("İşlemler", (_, _) => OpenDialogForm(() => new TransactionForm()));
+        SimpleButton btnCategories = CreateMenuButton("Kategoriler", (_, _) => OpenDialogForm(() => new CategoryForm()));
+        SimpleButton btnAccounts = CreateMenuButton("Hesaplar", (_, _) => OpenDialogForm(() => new AccountForm()));
+        SimpleButton btnBudgets = CreateMenuButton("Bütçeler", (_, _) => OpenDialogForm(() => new BudgetForm()));
+
+        buttonsPanel.Controls.Add(btnTransactions, 0, 0);
+        buttonsPanel.Controls.Add(btnCategories, 1, 0);
+        buttonsPanel.Controls.Add(btnAccounts, 0, 1);
+        buttonsPanel.Controls.Add(btnBudgets, 1, 1);
+
+        root.Controls.Add(filterPanel, 0, 0);
+        root.Controls.Add(cardsPanel, 0, 1);
+        root.Controls.Add(buttonsPanel, 0, 2);
+
+        Controls.Add(root);
+    }
+
+    private static PanelControl CreateSummaryCard(string title, Color backColor, Color accentColor, out LabelControl valueLabel)
+    {
+        PanelControl card = new()
+        {
+            Dock = DockStyle.Fill,
+            Margin = new Padding(6),
+            Padding = new Padding(16)
+        };
+        card.Appearance.BackColor = backColor;
+        card.Appearance.Options.UseBackColor = true;
+
+        LabelControl lblTitle = new()
+        {
+            Text = title,
+            Dock = DockStyle.Top,
+            Height = 28,
+            AutoSizeMode = LabelAutoSizeMode.None
+        };
+        lblTitle.Appearance.Font = new Font("Segoe UI", 10.5f, FontStyle.Bold);
+        lblTitle.Appearance.ForeColor = accentColor;
+        lblTitle.Appearance.Options.UseFont = true;
+        lblTitle.Appearance.Options.UseForeColor = true;
+
+        valueLabel = new LabelControl
+        {
+            Text = "0,00 TL",
+            Dock = DockStyle.Fill,
+            AutoSizeMode = LabelAutoSizeMode.None
+        };
+        valueLabel.Appearance.Font = new Font("Segoe UI", 18f, FontStyle.Bold);
+        valueLabel.Appearance.ForeColor = accentColor;
+        valueLabel.Appearance.TextOptions.VAlignment = VertAlignment.Center;
+        valueLabel.Appearance.Options.UseFont = true;
+        valueLabel.Appearance.Options.UseForeColor = true;
+
+        card.Controls.Add(valueLabel);
+        card.Controls.Add(lblTitle);
+
+        return card;
+    }
+
+    private static SimpleButton CreateMenuButton(string text, EventHandler onClick)
+    {
+        SimpleButton button = new()
+        {
+            Text = text,
+            Dock = DockStyle.Fill,
+            Margin = new Padding(8)
+        };
+        button.Appearance.Font = new Font("Segoe UI", 14f, FontStyle.Bold);
+        button.Appearance.Options.UseFont = true;
+        button.Click += onClick;
+        return button;
+    }
+
+    private void FilterChanged(object? sender, EventArgs e)
+    {
+        if (_isInitializing)
+        {
+            return;
+        }
+
+        RefreshSummaryCards();
+    }
+
+    private void OpenDialogForm(Func<XtraForm> formFactory)
+    {
+        using XtraForm form = formFactory();
+        form.ShowDialog(this);
+        RefreshSummaryCards();
+    }
+
+    private void RefreshSummaryCards()
+    {
+        int year = Convert.ToInt32(_spYear.Value);
+        int month = _cmbMonth.SelectedIndex + 1;
+
+        ServiceResult<List<Transaction>> result = _transactionService.GetByMonth(year, month);
+        if (!result.Success)
+        {
+            MessageBox.Show(result.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
+        List<Transaction> transactions = result.Data ?? [];
+
+        // SQLite decimal kısıtı nedeniyle toplamlar bellekte hesaplanır.
+        decimal totalIncome = transactions
+            .Where(t => t.Category?.Type == CategoryType.Gelir)
+            .Sum(t => t.Amount);
+
+        decimal totalExpense = transactions
+            .Where(t => t.Category?.Type == CategoryType.Gider)
+            .Sum(t => t.Amount);
+
+        decimal netBalance = totalIncome - totalExpense;
+
+        _lblIncomeValue.Text = $"{totalIncome:N2} TL";
+        _lblExpenseValue.Text = $"{totalExpense:N2} TL";
+        _lblNetValue.Text = $"{netBalance:N2} TL";
+        _lblNetValue.Appearance.ForeColor = netBalance >= 0m
+            ? Color.FromArgb(13, 71, 161)
+            : Color.FromArgb(155, 28, 28);
+    }
+}
