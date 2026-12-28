@@ -13,7 +13,7 @@ public class CategoryService
         try
         {
             using AppDbContext context = new();
-            Repository<Category> repository = new(context);
+            IRepository<Category> repository = new Repository<Category>(context);
             List<Category> categories = repository
                 .GetAll()
                 .OrderBy(c => c.Type)
@@ -38,9 +38,20 @@ public class CategoryService
             }
 
             using AppDbContext context = new();
-            Repository<Category> repository = new(context);
+            IRepository<Category> repository = new Repository<Category>(context);
 
             Category entityToAdd = new(category.Name, category.Type);
+
+            bool duplicateExists = repository
+                .GetAll()
+                .Any(c => c.Type == entityToAdd.Type &&
+                          string.Equals(c.Name, entityToAdd.Name, StringComparison.OrdinalIgnoreCase));
+
+            if (duplicateExists)
+            {
+                return ServiceResult.Fail("Bu ad ve türde bir kategori zaten mevcut.");
+            }
+
             repository.Add(entityToAdd);
 
             return ServiceResult.Ok("Kategori başarıyla eklendi.");
@@ -65,17 +76,39 @@ public class CategoryService
             }
 
             using AppDbContext context = new();
-            if (!context.Categories.Any(c => c.Id == category.Id))
+            IRepository<Category> repository = new Repository<Category>(context);
+            Category? existing = repository.GetById(category.Id);
+            if (existing is null)
             {
                 return ServiceResult.Fail("Güncellenecek kategori bulunamadı.");
             }
 
-            Repository<Category> repository = new(context);
             Category entityToUpdate = new(category.Name, category.Type)
             {
                 Id = category.Id
             };
-            repository.Update(entityToUpdate);
+
+            bool duplicateExists = repository
+                .GetAll()
+                .Any(c => c.Id != entityToUpdate.Id &&
+                          c.Type == entityToUpdate.Type &&
+                          string.Equals(c.Name, entityToUpdate.Name, StringComparison.OrdinalIgnoreCase));
+
+            if (duplicateExists)
+            {
+                return ServiceResult.Fail("Bu ad ve türde başka bir kategori zaten mevcut.");
+            }
+
+            if (existing.Type != entityToUpdate.Type &&
+                (context.Transactions.Any(t => t.CategoryId == category.Id) ||
+                 context.Budgets.Any(b => b.CategoryId == category.Id)))
+            {
+                return ServiceResult.Fail("Bağlı işlemi veya bütçesi bulunan kategorinin türü değiştirilemez.");
+            }
+
+            existing.Name = entityToUpdate.Name;
+            existing.Type = entityToUpdate.Type;
+            repository.Update(existing);
 
             return ServiceResult.Ok("Kategori başarıyla güncellendi.");
         }
@@ -99,7 +132,7 @@ public class CategoryService
             }
 
             using AppDbContext context = new();
-            Repository<Category> repository = new(context);
+            IRepository<Category> repository = new Repository<Category>(context);
 
             if (repository.GetById(id) is null)
             {
@@ -109,6 +142,11 @@ public class CategoryService
             if (context.Transactions.Any(t => t.CategoryId == id))
             {
                 return ServiceResult.Fail("Bu kategoriye bağlı işlemler var. Önce ilgili işlemleri silin veya başka bir kategoriye taşıyın.");
+            }
+
+            if (context.Budgets.Any(b => b.CategoryId == id))
+            {
+                return ServiceResult.Fail("Bu kategoriye bağlı bütçe limitleri var. Önce ilgili bütçe limitlerini silin.");
             }
 
             repository.Delete(id);

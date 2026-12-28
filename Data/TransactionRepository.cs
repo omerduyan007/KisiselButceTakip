@@ -74,12 +74,15 @@ public class TransactionRepository : Repository<Transaction>
     public override void Delete(int id)
     {
         Transaction? entity = GetById(id);
-        if (entity is not null)
+        if (entity is null)
         {
-            entity.Category = null;
-            entity.Account = null;
+            return;
         }
 
-        base.Delete(id);
+        entity.Category = null;
+        entity.Account = null;
+
+        _dbSet.Remove(entity);
+        _context.SaveChanges();
     }
 }

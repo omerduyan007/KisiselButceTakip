@@ -51,6 +51,7 @@ public class RuleBasedAdvisor : IAdvisor
         }
 
         // 3. Toplam giderin %35'inden fazlasını oluşturan kategoriler
+        HashSet<string> reportedCategories = new(StringComparer.OrdinalIgnoreCase);
         if (summary.TotalExpense > 0m)
         {
             List<KeyValuePair<string, decimal>> dominantCategories = summary.ExpenseByCategory
@@ -60,7 +61,16 @@ public class RuleBasedAdvisor : IAdvisor
             foreach (KeyValuePair<string, decimal> item in dominantCategories)
             {
                 decimal share = Math.Round((item.Value / summary.TotalExpense) * 100m, 1);
-                lines.Add($"• \"{item.Key}\" harcamaları ({item.Value:N2} TL), toplam giderinizin %{share:N1} kısmını oluşturuyor.");
+                reportedCategories.Add(item.Key);
+
+                if (FixedExpenseCategories.Contains(item.Key))
+                {
+                    lines.Add($"• \"{item.Key}\" harcamaları ({item.Value:N2} TL), toplam giderinizin %{share:N1} oranında payına sahip; sabit bir gider olduğu için azaltması zordur.");
+                }
+                else
+                {
+                    lines.Add($"• \"{item.Key}\" harcamaları ({item.Value:N2} TL), toplam giderinizin %{share:N1} oranında payına sahip.");
+                }
             }
         }
 
@@ -90,10 +100,13 @@ public class RuleBasedAdvisor : IAdvisor
         {
             if (FixedExpenseCategories.Contains(topExpense.Value.Key))
             {
-                decimal fixedShare = summary.TotalExpense > 0m
-                    ? Math.Round((topExpense.Value.Value / summary.TotalExpense) * 100m, 1)
-                    : 0m;
-                lines.Add($"• {topExpense.Value.Key} toplam giderinizin %{fixedShare:N1}'ini oluşturuyor, sabit bir gider olduğu için azaltması zordur.");
+                if (!reportedCategories.Contains(topExpense.Value.Key))
+                {
+                    decimal fixedShare = summary.TotalExpense > 0m
+                        ? Math.Round((topExpense.Value.Value / summary.TotalExpense) * 100m, 1)
+                        : 0m;
+                    lines.Add($"• \"{topExpense.Value.Key}\" harcamaları ({topExpense.Value.Value:N2} TL), toplam giderinizin %{fixedShare:N1} oranında payına sahip; sabit bir gider olduğu için azaltması zordur.");
+                }
 
                 KeyValuePair<string, decimal>? topVariableExpense = summary.ExpenseByCategory
                     .Where(kv => !FixedExpenseCategories.Contains(kv.Key))

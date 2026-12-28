@@ -13,7 +13,7 @@ public class AccountService
         try
         {
             using AppDbContext context = new();
-            Repository<Account> repository = new(context);
+            IRepository<Account> repository = new Repository<Account>(context);
             List<Account> accounts = repository
                 .GetAll()
                 .OrderBy(a => a.Name)
@@ -37,9 +37,19 @@ public class AccountService
             }
 
             using AppDbContext context = new();
-            Repository<Account> repository = new(context);
+            IRepository<Account> repository = new Repository<Account>(context);
 
             Account entityToAdd = new(account.Name, account.Balance);
+
+            bool duplicateExists = repository
+                .GetAll()
+                .Any(a => string.Equals(a.Name, entityToAdd.Name, StringComparison.OrdinalIgnoreCase));
+
+            if (duplicateExists)
+            {
+                return ServiceResult.Fail("Bu adda bir hesap zaten mevcut.");
+            }
+
             repository.Add(entityToAdd);
 
             return ServiceResult.Ok("Hesap başarıyla eklendi.");
@@ -64,17 +74,31 @@ public class AccountService
             }
 
             using AppDbContext context = new();
-            if (!context.Accounts.Any(a => a.Id == account.Id))
+            IRepository<Account> repository = new Repository<Account>(context);
+            Account? existing = repository.GetById(account.Id);
+            if (existing is null)
             {
                 return ServiceResult.Fail("Güncellenecek hesap bulunamadı.");
             }
 
-            Repository<Account> repository = new(context);
             Account entityToUpdate = new(account.Name, account.Balance)
             {
                 Id = account.Id
             };
-            repository.Update(entityToUpdate);
+
+            bool duplicateExists = repository
+                .GetAll()
+                .Any(a => a.Id != entityToUpdate.Id &&
+                          string.Equals(a.Name, entityToUpdate.Name, StringComparison.OrdinalIgnoreCase));
+
+            if (duplicateExists)
+            {
+                return ServiceResult.Fail("Bu adda başka bir hesap zaten mevcut.");
+            }
+
+            existing.Name = entityToUpdate.Name;
+            existing.Balance = entityToUpdate.Balance;
+            repository.Update(existing);
 
             return ServiceResult.Ok("Hesap başarıyla güncellendi.");
         }
@@ -98,7 +122,7 @@ public class AccountService
             }
 
             using AppDbContext context = new();
-            Repository<Account> repository = new(context);
+            IRepository<Account> repository = new Repository<Account>(context);
 
             if (repository.GetById(id) is null)
             {

@@ -81,10 +81,16 @@ public class BudgetService
             }
 
             using AppDbContext context = new();
-            Repository<Category> categoryRepository = new(context);
-            if (categoryRepository.GetById(budget.CategoryId) is null)
+            IRepository<Category> categoryRepository = new Repository<Category>(context);
+            Category? category = categoryRepository.GetById(budget.CategoryId);
+            if (category is null)
             {
                 return ServiceResult.Fail("Seçilen kategori bulunamadı.");
+            }
+
+            if (category.Type != CategoryType.Gider)
+            {
+                return ServiceResult.Fail("Bütçe limiti yalnızca gider kategorileri için tanımlanabilir.");
             }
 
             bool exists = context.Budgets.Any(b =>
@@ -127,10 +133,16 @@ public class BudgetService
             }
 
             using AppDbContext context = new();
-            Repository<Category> categoryRepository = new(context);
-            if (categoryRepository.GetById(budget.CategoryId) is null)
+            IRepository<Category> categoryRepository = new Repository<Category>(context);
+            Category? category = categoryRepository.GetById(budget.CategoryId);
+            if (category is null)
             {
                 return ServiceResult.Fail("Seçilen kategori bulunamadı.");
+            }
+
+            if (category.Type != CategoryType.Gider)
+            {
+                return ServiceResult.Fail("Bütçe limiti yalnızca gider kategorileri için tanımlanabilir.");
             }
 
             if (!context.Budgets.Any(b => b.Id == budget.Id))

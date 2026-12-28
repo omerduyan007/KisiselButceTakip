@@ -13,7 +13,7 @@ public class GeminiAdvisor : IAdvisor
 
     private static readonly HttpClient _httpClient = new()
     {
-        Timeout = TimeSpan.FromSeconds(10)
+        Timeout = TimeSpan.FromSeconds(25)
     };
 
     public string Name => "Gemini";
@@ -22,13 +22,13 @@ public class GeminiAdvisor : IAdvisor
     {
         ArgumentNullException.ThrowIfNull(summary);
 
-        string? apiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY");
+        string? apiKey = GetEnvValue("GEMINI_API_KEY");
         if (string.IsNullOrWhiteSpace(apiKey))
         {
             throw new AdvisorUnavailableException("GEMINI_API_KEY ortam değişkeni tanımlı değil.");
         }
 
-        string? envModel = Environment.GetEnvironmentVariable("GEMINI_MODEL");
+        string? envModel = GetEnvValue("GEMINI_MODEL");
         string model = string.IsNullOrWhiteSpace(envModel) ? DefaultModel : envModel.Trim();
 
         string prompt = BuildPrompt(summary);
@@ -72,12 +72,17 @@ public class GeminiAdvisor : IAdvisor
 
         using (response)
         {
+            string responseContent = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+
             if (!response.IsSuccessStatusCode)
             {
-                throw new AdvisorUnavailableException($"Gemini servisi başarısız yanıt döndürdü (HTTP {(int)response.StatusCode}).");
+                string? apiError = ExtractErrorMessage(responseContent);
+                string detail = string.IsNullOrWhiteSpace(apiError)
+                    ? $"HTTP {(int)response.StatusCode}"
+                    : $"HTTP {(int)response.StatusCode} - {apiError}";
+                throw new AdvisorUnavailableException($"Gemini servisi başarısız yanıt döndürdü ({detail}).");
             }
 
-            string responseContent = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
             string? text = ExtractTextFromResponse(responseContent);
 
             if (string.IsNullOrWhiteSpace(text))
@@ -87,6 +92,17 @@ public class GeminiAdvisor : IAdvisor
 
             return text.Trim();
         }
+    }
+
+    private static string? GetEnvValue(string variableName)
+    {
+        string? value = Environment.GetEnvironmentVariable(variableName, EnvironmentVariableTarget.Process);
+        if (!string.IsNullOrWhiteSpace(value))
+        {
+            return value;
+        }
+
+        return Environment.GetEnvironmentVariable(variableName, EnvironmentVariableTarget.User);
     }
 
     private static string BuildPrompt(MonthlySummary summary)
@@ -148,14 +164,59 @@ public class GeminiAdvisor : IAdvisor
                 return null;
             }
 
-            JsonElement firstPart = parts[0];
-            return firstPart.TryGetProperty("text", out JsonElement textElement)
-                ? textElement.GetString()
-                : null;
+            StringBuilder textBuilder = new();
+            foreach (JsonElement part in parts.EnumerateArray())
+            {
+                if (part.TryGetProperty("thought", out JsonElement thoughtElement) &&
+                    thoughtElement.ValueKind == JsonValueKind.True)
+                {
+                    continue;
+                }
+
+                if (part.TryGetProperty("text", out JsonElement textElement))
+                {
+                    string? partText = textElement.GetString();
+                    if (!string.IsNullOrWhiteSpace(partText))
+                    {
+                        if (textBuilder.Length > 0)
+                        {
+                            textBuilder.AppendLine();
+                        }
+
+                        textBuilder.Append(partText.Trim());
+                    }
+                }
+            }
+
+            return textBuilder.Length > 0 ? textBuilder.ToString() : null;
         }
         catch (JsonException ex)
         {
             throw new AdvisorUnavailableException("Gemini yanıtı ayrıştırılamadı.", ex);
         }
+    }
+
+    private static string? ExtractErrorMessage(string json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            using JsonDocument doc = JsonDocument.Parse(json);
+            if (doc.RootElement.TryGetProperty("error", out JsonElement errorObj) &&
+                errorObj.TryGetProperty("message", out JsonElement messageElement))
+            {
+                return messageElement.GetString();
+            }
+        }
+        catch (JsonException)
+        {
+            // Hata gövdesi JSON değilse yoksayılır.
+        }
+
+        return null;
     }
 }

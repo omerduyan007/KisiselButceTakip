@@ -68,8 +68,8 @@ public class TransactionService
             }
 
             using AppDbContext context = new();
-            Repository<Category> categoryRepository = new(context);
-            Repository<Account> accountRepository = new(context);
+            IRepository<Category> categoryRepository = new Repository<Category>(context);
+            IRepository<Account> accountRepository = new Repository<Account>(context);
 
             if (categoryRepository.GetById(transaction.CategoryId) is null)
             {
@@ -128,8 +128,8 @@ public class TransactionService
 
             using AppDbContext context = new();
             TransactionRepository transactionRepository = new(context);
-            Repository<Category> categoryRepository = new(context);
-            Repository<Account> accountRepository = new(context);
+            IRepository<Category> categoryRepository = new Repository<Category>(context);
+            IRepository<Account> accountRepository = new Repository<Account>(context);
 
             if (!context.Transactions.Any(t => t.Id == transaction.Id))
             {

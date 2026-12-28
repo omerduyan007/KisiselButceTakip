@@ -106,7 +106,7 @@ public class TransactionEditForm : XtraForm
         _lueAccount.Properties.DisplayMember = nameof(Account.Name);
         _lueAccount.Properties.ValueMember = nameof(Account.Id);
         _lueAccount.Properties.Columns.Add(new LookUpColumnInfo(nameof(Account.Name), "Hesap"));
-        _lueAccount.Properties.Columns.Add(new LookUpColumnInfo(nameof(Account.Balance), "Bakiye"));
+        _lueAccount.Properties.Columns.Add(new LookUpColumnInfo(nameof(Account.Balance), "Başlangıç Bakiyesi (TL)", 130, FormatType.Numeric, "N2", true, HorzAlignment.Far));
 
         _txtDescription = new TextEdit
         {
@@ -288,7 +288,7 @@ public class TransactionEditForm : XtraForm
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "Doğrulama Hatası", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(ErrorMessages.Clean(ex), "Doğrulama Hatası", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 }

@@ -5,22 +5,23 @@ Nesne Tabanlı Programlama dersi dönem projesi olarak geliştirilmiştir.
 
 ## Özellikler
 
-- **İşlemler:** Gelir/gider ekleme, listeleme, düzenleme, silme (tarih, kategori, hesap, açıklama, tutar)
-- **Kategoriler ve hesaplar:** Yönetim ekranları; işlemi olan kategori ya da hesap silinemez
+- **İşlemler:** Gelir/gider ekleme, listeleme, düzenleme, silme (tarih, kategori, hesap, açıklama, tutar); gelir tutarları yeşil, gider tutarları kırmızı renklendirilir
+- **Kategoriler ve hesaplar:** Yönetim ekranları; bağlı işlemi veya bütçesi olan kategori ya da bağlı işlemi olan hesap silinemez. Hesap bakiyeleri **Başlangıç Bakiyesi (TL)** olarak tutulur (işlemler başlangıç bakiyesini otomatik değiştirmez)
 - **Aylık bütçe:** Kategori bazlı limit, harcanan ve kalan tutar; kullanım oranına göre renkli durum (Normal / Uyarı %80 üstü / Aşıldı %100 üstü)
-- **Ana pencere:** Seçili ay için toplam gelir, toplam gider ve net bakiye özeti
+- **Ana pencere ve grafik:** Seçili ay için toplam gelir, toplam gider ve net bakiye özet kartları ile DevExpress `ChartControl` **Kategoriye Göre Harcama** halka (doughnut) grafiği
+- **Modern arayüz:** DevExpress `XtraForm`, `WXI` teması (yedek `Office 2019 Colorful`), renkli `SimpleButton` kontrolleri ve zebra satırlı tablolar
 - **Yapay zeka önerisi:** Aylık harcama özetinden Türkçe tasarruf önerisi üretir
   - Önce Google Gemini API'si denenir
-  - Anahtar yoksa, internet yoksa ya da API hata verirse **kural tabanlı yedek** devreye girer; uygulama bu durumda da çalışır
+  - Anahtar yoksa, internet yoksa ya da API hata verirse **kural tabanlı yedek** devreye girer; sabit giderler (kira, fatura vb.) yerine değişken giderlere odaklanır
   - Üretilen öneriler veritabanına kaydedilir ve geçmiş listesinde görülür
-- **Girdi doğrulama:** Model katmanında doğrulama, kullanıcıya anlamlı hata mesajları
+- **Girdi doğrulama:** Model ve servis katmanlarında doğrulama, kullanıcıya temizlenmiş anlamlı hata mesajları
 
 ## Kullanılan Teknolojiler
 
 | Alan | Teknoloji |
 |---|---|
-| Dil ve ortam | C#, .NET 8, Visual Studio 2026, Windows Forms |
-| Arayüz | DevExpress WinForms (GridControl, XtraEditors) |
+| Dil ve ortam | C#, .NET 8, Visual Studio 2022 / 2026, Windows Forms |
+| Arayüz | DevExpress WinForms (XtraForm, GridControl, ChartControl, XtraEditors, WXI teması) |
 | Veritabanı | SQLite + Entity Framework Core 8 |
 | Yapay zeka | Google Gemini API (HttpClient ile REST) + kural tabanlı yedek |
 | Sürüm kontrolü | Git ve GitHub |
@@ -33,10 +34,11 @@ Katmanlı yapı: **Arayüz → Servisler (iş mantığı) → Veri erişimi → 
 
 ```
 KisiselButceTakip/
-├── Models/      Varlık sınıfları ve doğrulama (BaseEntity, Category, Account, Transaction, Budget, AiAdvice)
+├── Models/      Varlık sınıfları ve doğrulama (BaseEntity, CategoryType, Category, Account, Transaction, Budget, AiAdvice)
 ├── Data/        AppDbContext, IRepository<T>, Repository<T>, TransactionRepository, BudgetRepository, DbInitializer
 ├── Services/    TransactionService, BudgetService, CategoryService, AccountService,
-│                AdviceService, IAdvisor, GeminiAdvisor, RuleBasedAdvisor, ServiceResult
+│                AdviceService, IAdvisor, GeminiAdvisor, RuleBasedAdvisor,
+│                MonthlySummary, BudgetSummary, BudgetStatus, ServiceResult, ErrorMessages, AdvisorUnavailableException
 ├── Forms/       MainForm, TransactionForm, CategoryForm, AccountForm, BudgetForm, AiAdviceForm (+ düzenleme pencereleri)
 └── Program.cs
 ```
@@ -60,14 +62,14 @@ erDiagram
     CATEGORY ||--o{ TRANSACTION : "içerir"
     ACCOUNT  ||--o{ TRANSACTION : "içerir"
     CATEGORY ||--o{ BUDGET : "limiti"
-    CATEGORY { int Id PK  string Name  string Type }
+    CATEGORY { int Id PK  string Name  int Type }
     ACCOUNT  { int Id PK  string Name  decimal Balance }
     TRANSACTION { int Id PK  decimal Amount  date Date  string Description  int CategoryId FK  int AccountId FK }
     BUDGET { int Id PK  int CategoryId FK  int Month  int Year  decimal MonthlyLimit }
     AIADVICE { int Id PK  datetime CreatedAt  int Month  int Year  string Text  string Source }
 ```
 
-Veritabanı dosyası ilk açılışta `%LOCALAPPDATA%\KisiselButceTakip\kisisel_butce.db` yolunda oluşturulur ve örnek verilerle (kategoriler, hesaplar, son 3 aya ait işlemler, bütçeler) doldurulur. Dosya repoya dahil değildir.
+Veritabanı dosyası ilk açılışta `%LOCALAPPDATA%\KisiselButceTakip\kisisel_butce.db` yolunda oluşturulur ve örnek verilerle (kategoriler, hesaplar, son 3 aya ait işlemler, bütçeler) doldurulur. `BUDGET` tablosunda `(CategoryId, Month, Year)` birleşimi benzersizdir. Dosya repoya dahil değildir.
 
 ## Kurulum ve Çalıştırma
 
@@ -89,10 +91,10 @@ Gemini'yi kullanmak için API anahtarını **ortam değişkeni** olarak tanımla
 
 ```
 setx GEMINI_API_KEY "anahtarınız"
-setx GEMINI_MODEL "model-adı"      (isteğe bağlı)
+setx GEMINI_MODEL "gemini-3.5-flash-lite"   (isteğe bağlı, varsayılan değer)
 ```
 
-Komuttan sonra terminali ve uygulamayı yeniden başlatın. Anahtar tanımlı değilse uygulama kural tabanlı öneriyle çalışmaya devam eder; öneri ekranında kaynağın hangisi olduğu yazar.
+Komuttan sonra terminali veya Visual Studio'yu yeniden başlatmanız önerilir (uygulama yedek olarak kullanıcı ortam değişkenlerini de okur). Anahtar tanımlı değilse uygulama kural tabanlı öneriyle çalışmaya devam eder; öneri ekranında kaynağın hangisi olduğu yazar.
 
 Dış servise yalnızca toplam gelir/gider, kategori bazlı harcama toplamları ve bütçe durumları gönderilir; işlem açıklamaları gönderilmez.
 

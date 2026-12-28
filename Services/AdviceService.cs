@@ -64,6 +64,7 @@ public class AdviceService
 
             string? generatedText = null;
             string? selectedSource = null;
+            string? fallbackReason = null;
 
             foreach (IAdvisor advisor in _advisors)
             {
@@ -77,9 +78,9 @@ public class AdviceService
                         break;
                     }
                 }
-                catch (AdvisorUnavailableException)
+                catch (AdvisorUnavailableException ex)
                 {
-                    // Sağlayıcı erişilemezse sıradaki yedek danışmana geçilir.
+                    fallbackReason ??= ex.Message;
                 }
             }
 
@@ -92,11 +93,15 @@ public class AdviceService
 
             using (AppDbContext context = new())
             {
-                Repository<AiAdvice> repository = new(context);
+                IRepository<AiAdvice> repository = new Repository<AiAdvice>(context);
                 repository.Add(advice);
             }
 
-            return ServiceResult<AiAdvice>.Ok(advice, "Öneri başarıyla oluşturuldu.");
+            string resultMessage = string.IsNullOrWhiteSpace(fallbackReason)
+                ? "Öneri başarıyla oluşturuldu."
+                : $"Öneri yedek sağlayıcı ({selectedSource}) ile oluşturuldu. ({fallbackReason})";
+
+            return ServiceResult<AiAdvice>.Ok(advice, resultMessage);
         }
         catch (Exception ex)
         {
@@ -109,7 +114,7 @@ public class AdviceService
         try
         {
             using AppDbContext context = new();
-            Repository<AiAdvice> repository = new(context);
+            IRepository<AiAdvice> repository = new Repository<AiAdvice>(context);
             List<AiAdvice> history = repository
                 .GetAll()
                 .OrderByDescending(a => a.CreatedAt)
