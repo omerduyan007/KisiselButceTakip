@@ -100,7 +100,29 @@ Dış servise yalnızca toplam gelir/gider, kategori bazlı harcama toplamları 
 
 ## Ekran Görüntüleri
 
-_Eklenecek._
+### Ana Ekran
+![Ana Ekran](docs/ekranlar/0.png)
+
+### İşlemler Listesi
+![İşlemler Listesi](docs/ekranlar/1.png)
+
+### İşlem Ekleme ve Düzenleme
+![İşlem Ekleme ve Düzenleme](docs/ekranlar/4.png)
+
+### Aylık Bütçeler
+![Aylık Bütçeler](docs/ekranlar/2.png)
+
+### Bütçe Limit Aşımı
+![Bütçe Limit Aşımı](docs/ekranlar/3.png)
+
+### Hesaplar
+![Hesaplar](docs/ekranlar/7.png)
+
+### Yapay Zeka Önerisi (Gemini)
+![Yapay Zeka Önerisi - Gemini](docs/ekranlar/5.png)
+
+### Yapay Zeka Önerisi (Kural Tabanlı Yedek)
+![Yapay Zeka Önerisi - Kural Tabanlı](docs/ekranlar/6.png)
 
 ## Yapay Zeka Araçları Hakkında Not
 
